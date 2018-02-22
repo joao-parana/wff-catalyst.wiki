@@ -12,9 +12,8 @@ Todo este conhecimento sobre otimização em queries relacionais podem ser usada
 
 No diagrama abaixo ilustra-se os componentes do processo de Otimização e geração de código do SparkSQL. O Catalyst processa Relações oriundas de comandos SQL mas também processa LogicalPlan oriundos de LocalRelation, sem dependência com as APIs RDD, SQL ou DataFrame. Isto é útil para instrumentação com testes unitários e desenvolvimentos stand-alone, sem toda a infraestrutura do Spark que fica disponível via objeto SparkSession
 
-DIAGRAMA
+![diagrama](https://raw.githubusercontent.com/joao-parana/wff-catalyst/master/doc/catalyst-diagram.png)
 
 Este diagrama (a)  acima mostra como se obtém as otimizações lógicas baseadas em regras (rule-based optimization) escritas com base na teoria de compiladores e teoria de bancos de dados.  As otimizações físicas do diagrama (b) implementadas no Spark são baseadas no custo da computação (cost-based optimization) e considera as informações de localidade dos dados. Este tipo de otimização não faz parte do escopo desse trabalho porém, para efeito informativo é ilustrado no diagrama (b) acima.
 
 É importante dizer que todo o processo de otimização se dá no SparkDriver para que o Spark possa distribuir o processamento entre os Workers. Todos os IDs de atributos, functions, etc. são criados usando AtomicLong na JVM do Driver e são únicos por serem gerados na mesma JVM em modo thread-safe. A medida que o processo de otimização vai resolvendo os atributos, functions, etc os objetos que representam estes elementos na Abstract Syntax Tree - AST são identificados e eles ganham este atributo numérico único que os acompanha até a geração de código para a JVM. O código gerado é então serializado e enviado aos Workers correspondentes. 
-
