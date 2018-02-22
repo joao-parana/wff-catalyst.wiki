@@ -1,1 +1,0 @@
-Bemvindo ao Wiki que trata de __Otimizações no Catalyst__
