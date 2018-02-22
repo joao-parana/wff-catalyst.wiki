@@ -2,7 +2,7 @@ Otimização de consultas (queries) é um assunto estudado desde a década de 19
 
 O processo típico de otimização de query passa pelas etapas abaixo com os resultados intermediários correspondentes:
 
-TABELA
+![Tabela](https://raw.githubusercontent.com/joao-parana/wff-catalyst/master/doc/processo-de-otimizacao-bd.png)
 
 Na etapa 1 o scanner valida os tokens, o parser faz a verificação sintática da query e o  validador verifica todos os atributos e respectiva semântica contra o esquema das relações no banco de dados. Na etapa 2 o otimizador procura gerar o melhor plano de execução possível que possa ser criado de uma forma eficiente usando recursos computacionais limitados a um certo valor viável (a otimização não pode consumir, por exemplo, mais recursos computacionais que a própria query). O otimizador gera uma query tree ou um query graph dependendo da implementação.  Na etapa 3 o código é gerado à partir plano de execução, num formato binário que possa ser executado pelo processador de runtime do Sistema de Gerencia de Banco de Dados - SGBD.
 
