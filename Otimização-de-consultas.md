@@ -1,0 +1,20 @@
+Otimização de consultas (queries) é um assunto estudado desde a década de 1970 em Tecnologia de Bancos de Dados Relacionais. No livro "Fundamentals of Database Systems - 6º edition" R. Elmasri e S. B. Navathe, apresentam no capítulo 19 "Algorithms for Query Processing and Optimization", as técnicas usadas internamente pelos Gerenciadores de Banco de Dados Relacionais para analisar, processar, otimizar, e executar consultas de alto nível.
+
+O processo típico de otimização de query passa pelas etapas abaixo com os resultados intermediários correspondentes:
+
+TABELA
+
+Na etapa 1 o scanner valida os tokens, o parser faz a verificação sintática da query e o  validador verifica todos os atributos e respectiva semântica contra o esquema das relações no banco de dados. Na etapa 2 o otimizador procura gerar o melhor plano de execução possível que possa ser criado de uma forma eficiente usando recursos computacionais limitados a um certo valor viável (a otimização não pode consumir, por exemplo, mais recursos computacionais que a própria query). O otimizador gera uma query tree ou um query graph dependendo da implementação.  Na etapa 3 o código é gerado à partir plano de execução, num formato binário que possa ser executado pelo processador de runtime do Sistema de Gerencia de Banco de Dados - SGBD.
+
+[R. Elmasri & S. B. Navathe - 2010] , apresentam um total de 12 regras de transformação sobre operadores da álgebra relacional que não alteram a semântica da query e que podem ser usadas em conjunto para otimizar uma dada query. A regra transformada é equivalente a original, porém com custo de execução presumidamente menor. É importante observar que queries podem possuir subqueries e estas transformações permitem unificá-las alterando-se os predicados de forma adequada e usando operações  de Join.
+
+Todo este conhecimento sobre otimização em queries relacionais podem ser usadas no SparkSQL e no Catalyst (um subprojeto do SparkSQL). De fato o Catalyst possui mais de 60 regras já criadas que usam conhecimento de teoria de banco de dados e teoria de compiladores. Além disso o SparkSQL disponibiliza via Catalyst um mecanismo para adicionar pontos de extensão (extension points) com otimizações personalizadas e esta funcionalidade será usada neste projeto para implementação do framework algébrico. Segue uma descrição do processo de otimização do Catalyst. Serão usados os termos SparkSQL e Catalyst para se referir a infraestrutura de otimização do Apache Spark pois um é subprojeto do outro. 
+
+No diagrama abaixo ilustra-se os componentes do processo de Otimização e geração de código do SparkSQL. O Catalyst processa Relações oriundas de comandos SQL mas também processa LogicalPlan oriundos de LocalRelation, sem dependência com as APIs RDD, SQL ou DataFrame. Isto é útil para instrumentação com testes unitários e desenvolvimentos stand-alone, sem toda a infraestrutura do Spark que fica disponível via objeto SparkSession
+
+DIAGRAMA
+
+Este diagrama (a)  acima mostra como se obtém as otimizações lógicas baseadas em regras (rule-based optimization) escritas com base na teoria de compiladores e teoria de bancos de dados.  As otimizações físicas do diagrama (b) implementadas no Spark são baseadas no custo da computação (cost-based optimization) e considera as informações de localidade dos dados. Este tipo de otimização não faz parte do escopo desse trabalho porém, para efeito informativo é ilustrado no diagrama (b) acima.
+
+É importante dizer que todo o processo de otimização se dá no SparkDriver para que o Spark possa distribuir o processamento entre os Workers. Todos os IDs de atributos, functions, etc. são criados usando AtomicLong na JVM do Driver e são únicos por serem gerados na mesma JVM em modo thread-safe. A medida que o processo de otimização vai resolvendo os atributos, functions, etc os objetos que representam estes elementos na Abstract Syntax Tree - AST são identificados e eles ganham este atributo numérico único que os acompanha até a geração de código para a JVM. O código gerado é então serializado e enviado aos Workers correspondentes. 
+
